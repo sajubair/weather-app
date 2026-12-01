@@ -7,48 +7,72 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+
   <div class="app">
-    <header>
-      <h1>আবহাওয়া আপডেট</h1>
+    <header class="topbar">
+      <div>
+        <span class="eyebrow">লাইভ আবহাওয়া</span>
+        <h1>আবহাওয়া আপডেট</h1>
+      </div>
       <div class="header-actions">
-        <span id="trackBadge" class="badge hidden">📡 লাইভ ট্র্যাকিং</span>
-        <button id="themeToggle" title="থিম পরিবর্তন">🌓</button>
+        <span id="trackBadge" class="badge hidden">📡 ট্র্যাকিং চালু</span>
+        <button id="themeToggle" class="icon-btn" title="থিম পরিবর্তন">🌓</button>
       </div>
     </header>
 
-    <div class="search-wrapper">
+    <section class="search-wrapper">
       <div class="search-box">
         <input
           type="text"
           id="cityInput"
-          placeholder="শহরের নাম লিখুন (যেমন: Rajshahi, Dhaka)"
+          placeholder="শহর খুঁজুন (যেমন: Rajshahi, Dhaka)"
           autocomplete="off"
         />
-        <button id="searchBtn">খুঁজুন</button>
-        <button id="locBtn" title="লোকেশন পারমিশন ও লাইভ ট্র্যাকিং">📍</button>
+        <button id="searchBtn" class="primary-btn">খুঁজুন</button>
+        <button id="locBtn" class="icon-btn" title="লোকেশন পারমিশন ও লাইভ ট্র্যাকিং">📍</button>
       </div>
       <ul id="suggestionsList" class="suggestions hidden"></ul>
-    </div>
+    </section>
 
     <p id="status" class="status"></p>
 
-    <main id="weatherCard" class="card hidden">
-      <div class="top">
-        <div>
-          <h2 id="cityName">--</h2>
-          <p id="condition">--</p>
+    <main id="weatherCard" class="weather-stack hidden">
+      <section class="hero-card">
+        <div class="hero-top">
+          <div>
+            <h2 id="cityName">--</h2>
+            <p id="condition" class="condition-pill">--</p>
+          </div>
+          <div class="temp-box">
+            <span id="temp">--</span><span class="unit">°C</span>
+          </div>
         </div>
-        <div class="temp"><span id="temp">--</span>°C</div>
-      </div>
+      </section>
 
-      <div class="details">
-        <div>অনুভূত: <strong id="feelsLike">--</strong>°C</div>
-        <div>আর্দ্রতা: <strong id="humidity">--</strong>%</div>
-        <div>বাতাস: <strong id="wind">--</strong> km/h</div>
-      </div>
+      <section class="metrics-grid">
+        <div class="metric-tile">
+          <span class="metric-label">অনুভূত তাপমাত্রা</span>
+          <strong class="metric-value"><span id="feelsLike">--</span>°C</strong>
+        </div>
+        <div class="metric-tile">
+          <span class="metric-label">আর্দ্রতা</span>
+          <strong class="metric-value"><span id="humidity">--</span>%</strong>
+        </div>
+        <div class="metric-tile">
+          <span class="metric-label">বাতাসের গতি</span>
+          <strong class="metric-value"><span id="wind">--</span> km/h</strong>
+        </div>
+      </section>
 
-      <h3>আগামী ৭ দিনের পূর্বাভাস</h3>
-      <div id="forecast" class="forecast"></div>
+      <section class="forecast-card">
+        <div class="section-head">
+          <h3>আগামী ৭ দিনের পূর্বাভাস</h3>
+          <span class="hint">সর্বনিম্ন / সর্বোচ্চ</span>
+        </div>
+        <div id="forecast" class="forecast"></div>
+      </section>
     </main>
   </div>
 
