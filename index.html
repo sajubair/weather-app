@@ -1,1 +1,47 @@
 
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>আবহাওয়া সংবাদ</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>আবহাওয়া আপডেট</h1>
+      <button id="themeToggle" title="থিম পরিবর্তন">🌓</button>
+    </header>
+
+    <div class="search-box">
+      <input type="text" id="cityInput" placeholder="শহরের নাম লিখুন (যেমন: Rajshahi, Dhaka)" />
+      <button id="searchBtn">খুঁজুন</button>
+      <button id="locBtn" title="বর্তমান অবস্থান">📍</button>
+    </div>
+
+    <p id="status" class="status"></p>
+
+    <main id="weatherCard" class="card hidden">
+      <div class="top">
+        <div>
+          <h2 id="cityName">--</h2>
+          <p id="condition">--</p>
+        </div>
+        <div class="temp"><span id="temp">--</span>°C</div>
+      </div>
+
+      <div class="details">
+        <div>অনুভূত: <strong id="feelsLike">--</strong>°C</div>
+        <div>আর্দ্রতা: <strong id="humidity">--</strong>%</div>
+        <div>বাতাস: <strong id="wind">--</strong> km/h</div>
+      </div>
+
+      <h3>আগামী ৭ দিনের পূর্বাভাস</h3>
+      <div id="forecast" class="forecast"></div>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
