@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="bn">
 <head>
@@ -11,13 +10,24 @@
   <div class="app">
     <header>
       <h1>আবহাওয়া আপডেট</h1>
-      <button id="themeToggle" title="থিম পরিবর্তন">🌓</button>
+      <div class="header-actions">
+        <span id="trackBadge" class="badge hidden">📡 লাইভ ট্র্যাকিং</span>
+        <button id="themeToggle" title="থিম পরিবর্তন">🌓</button>
+      </div>
     </header>
 
-    <div class="search-box">
-      <input type="text" id="cityInput" placeholder="শহরের নাম লিখুন (যেমন: Rajshahi, Dhaka)" />
-      <button id="searchBtn">খুঁজুন</button>
-      <button id="locBtn" title="বর্তমান অবস্থান">📍</button>
+    <div class="search-wrapper">
+      <div class="search-box">
+        <input
+          type="text"
+          id="cityInput"
+          placeholder="শহরের নাম লিখুন (যেমন: Rajshahi, Dhaka)"
+          autocomplete="off"
+        />
+        <button id="searchBtn">খুঁজুন</button>
+        <button id="locBtn" title="লোকেশন পারমিশন ও লাইভ ট্র্যাকিং">📍</button>
+      </div>
+      <ul id="suggestionsList" class="suggestions hidden"></ul>
     </div>
 
     <p id="status" class="status"></p>
