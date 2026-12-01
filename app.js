@@ -261,5 +261,5 @@ document.addEventListener("click", (e) => {
 // লোকেশন বাটন
 locBtn.addEventListener("click", startLocationTracking);
 
-// পেজ লোড হলে ডিফল্ট শহর (চাইলে শুরুতেই startLocationTracking() চালু করতে পারেন)
+// পেজ লোড হলে ডিফল্ট শহর
 fetchByCity("Rajshahi");
