@@ -1,1 +1,105 @@
+:root {
+  --bg: #f1f5f9;
+  --card: #ffffff;
+  --text: #0f172a;
+  --muted: #64748b;
+  --accent: #0284c7;
+  --border: #e2e8f0;
+}
 
+body.dark {
+  --bg: #0f172a;
+  --card: #1e293b;
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --accent: #38bdf8;
+  --border: #334155;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  display: flex;
+  justify-content: center;
+  padding: 24px 14px;
+  min-height: 100vh;
+  transition: 0.2s;
+}
+
+.app { width: 100%; max-width: 480px; }
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+header h1 { font-size: 1.4rem; }
+
+button {
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 0.95rem;
+}
+
+.search-box { display: flex; gap: 8px; margin-bottom: 14px; }
+
+input {
+  flex: 1;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  font-size: 0.95rem;
+}
+
+#searchBtn { background: var(--accent); color: #fff; border: none; font-weight: 600; }
+
+.status { text-align: center; color: var(--muted); margin: 12px 0; font-size: 0.9rem; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+}
+
+.hidden { display: none; }
+
+.top { display: flex; justify-content: space-between; align-items: center; }
+.top h2 { font-size: 1.35rem; }
+.top p { color: var(--muted); margin-top: 4px; }
+.temp { font-size: 2.6rem; font-weight: 700; color: var(--accent); }
+
+.details {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 18px 0;
+  padding: 12px;
+  background: var(--bg);
+  border-radius: 12px;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+h3 { font-size: 1rem; margin-bottom: 10px; color: var(--muted); }
+
+.forecast { display: grid; gap: 8px; }
+.forecast-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--bg);
+  font-size: 0.9rem;
+}
