@@ -4,12 +4,361 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>আবহাওয়া সংবাদ</title>
-  <link rel="stylesheet" href="style.css" />
+  <style>
+    :root {
+      --bg: #eef4fb;
+      --surface: #ffffff;
+      --tile: #f4f8fc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #0ea5e9;
+      --accent-strong: #0284c7;
+      --accent-soft: rgba(14, 165, 233, 0.14);
+      --border: #e2e8f0;
+      --hover: #e0f2fe;
+    }
+
+    body.dark {
+      --bg: #070d19;
+      --surface: #111c30;
+      --tile: #17243b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-strong: #0ea5e9;
+      --accent-soft: rgba(56, 189, 248, 0.16);
+      --border: #233554;
+      --hover: #1e2f4d;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      padding: 22px 14px 40px;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 490px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      gap: 10px;
+    }
+
+    .eyebrow {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent-strong);
+      margin-bottom: 2px;
+    }
+
+    body.dark .eyebrow {
+      color: var(--accent);
+    }
+
+    .topbar h1 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      font-weight: 600;
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    body.dark .badge {
+      color: var(--accent);
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 12px;
+      font-size: 0.92rem;
+      transition: transform 0.14s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .icon-btn {
+      padding: 10px 12px;
+      flex-shrink: 0;
+    }
+
+    .primary-btn {
+      padding: 10px 15px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+      color: #ffffff;
+      border: none;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    button.active-loc {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .search-wrapper {
+      position: relative;
+      margin-bottom: 12px;
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    input {
+      flex: 1;
+      min-width: 0;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+    }
+
+    .suggestions {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      list-style: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+      max-height: 240px;
+      overflow-y: auto;
+      z-index: 30;
+    }
+
+    .suggestion-item {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.88rem;
+    }
+
+    .suggestion-item:last-child {
+      border-bottom: none;
+    }
+
+    .suggestion-item:hover {
+      background: var(--hover);
+    }
+
+    .suggestion-sub {
+      color: var(--muted);
+      font-size: 0.76rem;
+      margin-top: 2px;
+    }
+
+    .status {
+      text-align: center;
+      color: var(--muted);
+      margin: 8px 0 12px;
+      font-size: 0.86rem;
+      min-height: 18px;
+    }
+
+    .weather-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .hero-card,
+    .forecast-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .hero-top h2 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .condition-pill {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--tile);
+      color: var(--text);
+      font-size: 0.84rem;
+      border: 1px solid var(--border);
+    }
+
+    .temp-box {
+      display: flex;
+      align-items: flex-start;
+      line-height: 1;
+      color: var(--accent-strong);
+      flex-shrink: 0;
+    }
+
+    body.dark .temp-box {
+      color: var(--accent);
+    }
+
+    #temp {
+      font-size: 2.9rem;
+      font-weight: 800;
+    }
+
+    .unit {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-top: 4px;
+      margin-left: 2px;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .metric-tile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 12px 8px;
+      text-align: center;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
+    }
+
+    .metric-label {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .metric-value {
+      font-size: 0.98rem;
+      font-weight: 700;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+
+    h3 {
+      font-size: 0.96rem;
+      font-weight: 700;
+    }
+
+    .hint {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .forecast {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .forecast-item {
+      display: grid;
+      grid-template-columns: 94px 1fr auto;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--tile);
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+    }
+
+    .forecast-item span:first-child {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.8rem;
+    }
+
+    .forecast-item span:nth-child(2) {
+      min-width: 0;
+    }
+
+    .forecast-item strong {
+      font-weight: 700;
+      white-space: nowrap;
+    }
+  </style>
 </head>
 <body>
-  <div class="bg-orb orb-1"></div>
-  <div class="bg-orb orb-2"></div>
-
   <div class="app">
     <header class="topbar">
       <div>
@@ -76,6 +425,367 @@
     </main>
   </div>
 
-  <script src="app.js"></script>
+  <script>
+    const cityInput = document.getElementById("cityInput");
+    const searchBtn = document.getElementById("searchBtn");
+    const locBtn = document.getElementById("locBtn");
+    const suggestionsList = document.getElementById("suggestionsList");
+    const statusEl = document.getElementById("status");
+    const weatherCard = document.getElementById("weatherCard");
+    const themeToggle = document.getElementById("themeToggle");
+    const trackBadge = document.getElementById("trackBadge");
+
+    let debounceTimer = null;
+    let suggestController = null;
+    let searchController = null;
+    let weatherController = null;
+    let watchId = null;
+    let lastTrackedCoords = null;
+
+    themeToggle.addEventListener("click", () => {
+      document.body.classList.toggle("dark");
+    });
+
+    function getWeatherText(code) {
+      const map = {
+        0: "পরিষ্কার আকাশ ☀️",
+        1: "প্রধানত পরিষ্কার 🌤️",
+        2: "আংশিক মেঘলা ⛅",
+        3: "মেঘলা আকাশ ☁️",
+        45: "কুয়াশাচ্ছন্ন 🌫️",
+        48: "ঘন কুয়াশা / রিম 🌫️",
+        51: "হালকা গুঁড়ি বৃষ্টি 🌦️",
+        53: "মাঝারি গুঁড়ি বৃষ্টি 🌦️",
+        55: "ঘন গুঁড়ি বৃষ্টি 🌧️",
+        56: "হালকা ফ্রিজিং ড্রিজল 🌧️",
+        57: "ঘন ফ্রিজিং ড্রিজল 🌧️",
+        61: "হালকা বৃষ্টি 🌧️",
+        63: "মাঝারি বৃষ্টি 🌧️",
+        65: "ভারী বৃষ্টি ⛈️",
+        66: "হালকা ফ্রিজিং বৃষ্টি 🌧️",
+        67: "ভারী ফ্রিজিং বৃষ্টি ⛈️",
+        71: "হালকা তুষারপাত ❄️",
+        73: "মাঝারি তুষারপাত ❄️",
+        75: "ভারী তুষারপাত ❄️",
+        77: "তুষারকণা ❄️",
+        80: "হালকা শাওয়ার 🌦️",
+        81: "মাঝারি শাওয়ার 🌦️",
+        82: "ভারী শাওয়ার ⛈️",
+        85: "হালকা তুষার শাওয়ার ❄️",
+        86: "ভারী তুষার শাওয়ার ❄️",
+        95: "বজ্রসহ বৃষ্টি ⛈️",
+        96: "হালকা শিলাবৃষ্টিসহ বজ্রপাত ⛈️",
+        99: "ভারী শিলাবৃষ্টিসহ বজ্রপাত ⛈️"
+      };
+      return map[code] || `আবহাওয়া কোড (${code}) 🌡️`;
+    }
+
+    function getDistanceKm(lat1, lon1, lat2, lon2) {
+      const toRad = (v) => (v * Math.PI) / 180;
+      const R = 6371;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function hideSuggestions() {
+      suggestionsList.classList.add("hidden");
+      suggestionsList.replaceChildren();
+    }
+
+    function readCache(key) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed.time !== "number" || !parsed.data) {
+          return null;
+        }
+        return parsed;
+      } catch {
+        try {
+          localStorage.removeItem(key);
+        } catch {}
+        return null;
+      }
+    }
+
+    function writeCache(key, data) {
+      try {
+        localStorage.setItem(key, JSON.stringify({ time: Date.now(), data }));
+      } catch {}
+    }
+
+    function renderSuggestions(results) {
+      const fragment = document.createDocumentFragment();
+
+      results.forEach((place) => {
+        const subParts = [place.admin1, place.country].filter(Boolean);
+        const li = document.createElement("li");
+        li.className = "suggestion-item";
+
+        const leftDiv = document.createElement("div");
+        const titleEl = document.createElement("strong");
+        titleEl.textContent = place.name;
+
+        const subEl = document.createElement("div");
+        subEl.className = "suggestion-sub";
+        subEl.textContent = subParts.join(", ");
+
+        leftDiv.append(titleEl, subEl);
+
+        const coordEl = document.createElement("span");
+        coordEl.className = "suggestion-sub";
+        coordEl.textContent = `${place.latitude.toFixed(1)}°, ${place.longitude.toFixed(1)}°`;
+
+        li.append(leftDiv, coordEl);
+
+        li.addEventListener("click", () => {
+          stopLocationTracking();
+          if (searchController) searchController.abort();
+          cityInput.value = place.name;
+          hideSuggestions();
+          const label = `${place.name}, ${place.country || ""}`.replace(/,\s*$/, "");
+          fetchWeather(place.latitude, place.longitude, label);
+        });
+
+        fragment.appendChild(li);
+      });
+
+      suggestionsList.replaceChildren(fragment);
+      suggestionsList.classList.remove("hidden");
+    }
+
+    async function searchSuggestions(query) {
+      const trimmed = query.trim();
+      if (trimmed.length < 2) {
+        if (suggestController) suggestController.abort();
+        hideSuggestions();
+        return;
+      }
+
+      if (suggestController) suggestController.abort();
+      suggestController = new AbortController();
+
+      try {
+        const res = await fetch(
+          `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(trimmed)}&count=6&language=en&format=json`,
+          { signal: suggestController.signal }
+        );
+        if (!res.ok) throw new Error(`Geocoding HTTP ${res.status}`);
+        const data = await res.json();
+
+        if (!data.results || data.results.length === 0) {
+          hideSuggestions();
+          return;
+        }
+
+        renderSuggestions(data.results);
+      } catch (err) {
+        if (err.name === "AbortError") return;
+        hideSuggestions();
+      }
+    }
+
+    async function fetchByCity(city) {
+      const trimmed = city.trim();
+      if (!trimmed) {
+        statusEl.textContent = "অনুগ্রহ করে একটি শহরের নাম লিখুন।";
+        return;
+      }
+
+      stopLocationTracking();
+      hideSuggestions();
+      if (suggestController) suggestController.abort();
+      if (searchController) searchController.abort();
+      searchController = new AbortController();
+
+      statusEl.textContent = "লোড হচ্ছে...";
+      weatherCard.classList.add("hidden");
+
+      try {
+        const geoRes = await fetch(
+          `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(trimmed)}&count=1&language=en&format=json`,
+          { signal: searchController.signal }
+        );
+        if (!geoRes.ok) throw new Error(`Search HTTP ${geoRes.status}`);
+        const geoData = await geoRes.json();
+
+        if (!geoData.results || geoData.results.length === 0) {
+          statusEl.textContent = "শহরটি খুঁজে পাওয়া যায়নি। ইংরেজিতে সঠিক বানান লিখুন।";
+          return;
+        }
+
+        const place = geoData.results[0];
+        const displayName = `${place.name}, ${place.country || ""}`.replace(/,\s*$/, "");
+        await fetchWeather(place.latitude, place.longitude, displayName);
+      } catch (err) {
+        if (err.name === "AbortError") return;
+        statusEl.textContent = "নেটওয়ার্ক বা সার্ভার সমস্যা হয়েছে। আবার চেষ্টা করুন।";
+      }
+    }
+
+    async function fetchWeather(lat, lon, label, forceRefresh = false) {
+      if (weatherController) weatherController.abort();
+      weatherController = new AbortController();
+
+      const cacheKey = `wx_${lat.toFixed(3)}_${lon.toFixed(3)}`;
+      const cached = readCache(cacheKey);
+
+      if (!forceRefresh && cached && Date.now() - cached.time < 10 * 60 * 1000) {
+        renderWeather(cached.data, label);
+        return;
+      }
+
+      try {
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=7&timezone=auto`;
+
+        const res = await fetch(url, { signal: weatherController.signal });
+        if (!res.ok) throw new Error(`Forecast HTTP ${res.status}`);
+        const data = await res.json();
+
+        if (!data.current || !data.daily || !Array.isArray(data.daily.time)) {
+          throw new Error("Incomplete weather payload");
+        }
+
+        writeCache(cacheKey, data);
+        renderWeather(data, label);
+      } catch (err) {
+        if (err.name === "AbortError") return;
+        if (cached) {
+          renderWeather(cached.data, `${label} (ক্যাশড)`);
+          statusEl.textContent = "লাইভ ডেটা আপডেট করা যায়নি; সংরক্ষিত ডেটা দেখানো হচ্ছে।";
+        } else {
+          weatherCard.classList.add("hidden");
+          statusEl.textContent = "আবহাওয়ার ডেটা আনা যায়নি। ইন্টারনেট সংযোগ যাচাই করুন।";
+        }
+      }
+    }
+
+    function renderWeather(data, label) {
+      statusEl.textContent = "";
+      weatherCard.classList.remove("hidden");
+
+      document.getElementById("cityName").textContent = label;
+      document.getElementById("condition").textContent = getWeatherText(data.current.weather_code);
+      document.getElementById("temp").textContent = Math.round(data.current.temperature_2m);
+      document.getElementById("feelsLike").textContent = Math.round(data.current.apparent_temperature);
+      document.getElementById("humidity").textContent = data.current.relative_humidity_2m;
+      document.getElementById("wind").textContent = Math.round(data.current.wind_speed_10m);
+
+      const forecastEl = document.getElementById("forecast");
+      const fragment = document.createDocumentFragment();
+
+      data.daily.time.forEach((dateStr, i) => {
+        const max = Math.round(data.daily.temperature_2m_max[i]);
+        const min = Math.round(data.daily.temperature_2m_min[i]);
+        const desc = getWeatherText(data.daily.weather_code[i]);
+
+        const row = document.createElement("div");
+        row.className = "forecast-item";
+
+        const dateEl = document.createElement("span");
+        dateEl.textContent = dateStr;
+
+        const descEl = document.createElement("span");
+        descEl.textContent = desc;
+
+        const tempEl = document.createElement("strong");
+        tempEl.textContent = `${min}° / ${max}°`;
+
+        row.append(dateEl, descEl, tempEl);
+        fragment.appendChild(row);
+      });
+
+      forecastEl.replaceChildren(fragment);
+    }
+
+    function startLocationTracking() {
+      if (!navigator.geolocation) {
+        statusEl.textContent = "আপনার ব্রাউজার লোকেশন সাপোর্ট করে না।";
+        return;
+      }
+
+      if (watchId !== null) {
+        stopLocationTracking();
+        statusEl.textContent = "লাইভ লোকেশন ট্র্যাকিং বন্ধ করা হয়েছে।";
+        return;
+      }
+
+      statusEl.textContent = "লোকেশন পারমিশন ও অবস্থান নেওয়া হচ্ছে...";
+      locBtn.classList.add("active-loc");
+      trackBadge.classList.remove("hidden");
+      lastTrackedCoords = null;
+
+      watchId = navigator.geolocation.watchPosition(
+        (pos) => {
+          const { latitude, longitude } = pos.coords;
+          const shouldUpdate =
+            !lastTrackedCoords ||
+
+            getDistanceKm(lastTrackedCoords.lat, lastTrackedCoords.lon, latitude, longitude) >= 2;
+
+          if (shouldUpdate) {
+            lastTrackedCoords = { lat: latitude, lon: longitude };
+            fetchWeather(latitude, longitude, "বর্তমান অবস্থান (ট্র্যাকিং)", true);
+          }
+        },
+        (err) => {
+          stopLocationTracking();
+          if (err.code === err.PERMISSION_DENIED) {
+            statusEl.textContent = "লোকেশন পারমিশন দেওয়া হয়নি। ব্রাউজার সেটিংস থেকে Location Allow করুন।";
+          } else if (err.code === err.TIMEOUT) {
+            statusEl.textContent = "লোকেশন পেতে সময় বেশি লাগছে। আবার চেষ্টা করুন।";
+          } else {
+            statusEl.textContent = "বর্তমান অবস্থান নির্ণয় করা যায়নি।";
+          }
+        },
+        {
+          enableHighAccuracy: true,
+          timeout: 15000,
+          maximumAge: 60000
+        }
+      );
+    }
+
+    function stopLocationTracking() {
+      if (watchId !== null) {
+        navigator.geolocation.clearWatch(watchId);
+        watchId = null;
+      }
+      locBtn.classList.remove("active-loc");
+      trackBadge.classList.add("hidden");
+    }
+
+    cityInput.addEventListener("input", (e) => {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        searchSuggestions(e.target.value);
+      }, 250);
+    });
+
+    searchBtn.addEventListener("click", () => fetchByCity(cityInput.value));
+
+    cityInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        fetchByCity(cityInput.value);
+      }
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".search-wrapper")) {
+        hideSuggestions();
+      }
+    });
+
+    locBtn.addEventListener("click", startLocationTracking);
+
+    fetchByCity("Rajshahi");
+  </script>
 </body>
 </html>
